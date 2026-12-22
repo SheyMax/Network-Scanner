@@ -7,24 +7,24 @@ def tcp_connect_scan(ip, port, timeout):
     answer = sr1(packet, timeout=timeout, verbose=0)
 
     if answer is None:
-        return {port : "no answer"}
+        return {port : "filtered"}
 
-    elif not answer.haslayer(TCP):
-        return {port : "unknow"}
-    
+    elif not answer.haslayer(TCP): # ICMP error -> a firewall or a router blocked the packet
+        return {port : "filtered"}
+
     elif answer[TCP].flags == "SA":
         request = TCP(dport=answer[TCP].sport, sport=answer[TCP].dport, seq=answer[TCP].ack, ack=answer[TCP].seq+1, flags="A")
         packet = IP(dst=ip) / request
-        send(packet, timeout=timeout)
+        send(packet, verbose=0)
 
         request = TCP(dport=answer[TCP].sport, sport=answer[TCP].dport, seq=answer[TCP].ack, ack=answer[TCP].seq+1, flags="FA")
         packet = IP(dst=ip) / request
         answered, unanswered = sr(packet, timeout=timeout, verbose=0)
         for sent, received in answered:
-            if received[TCP].flags == "FA":
+            if received.haslayer(TCP) and received[TCP].flags == "FA":
                 request = TCP(dport=received[TCP].sport, sport=received[TCP].dport, seq=received[TCP].ack, ack=received[TCP].seq+1, flags="A")
                 packet = IP(dst=ip) / request
-                send(packet, timeout=timeout, verbose=0)
+                send(packet, verbose=0)
 
         return {port : "opened"}
 
