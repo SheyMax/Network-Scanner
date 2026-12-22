@@ -11,8 +11,12 @@ def icmp_discover(ip, timeout):
     undetected = {}
 
     for sent, received in answered:
-        if received[ICMP].type == 0: # Verification ICMP echo reply
-            detected[received[IP].src] = {"protocol" : "ICMP"}
+        target = sent[IP].dst
+
+        if received[IP].src == target: # Any answer from the target (echo reply or ICMP error) proves it is up
+            detected[target] = {"protocol" : "ICMP"}
+        else: # Answer from a router (ICMP error)
+            undetected[target] = {"protocol" : "ICMP"}
 
     for result in unanswered:
         undetected[result[IP].dst] = {"protocol" : "ICMP"}

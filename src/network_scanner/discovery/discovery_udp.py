@@ -1,4 +1,4 @@
-from scapy.all import UDP, IP, sr, ICMP
+from scapy.all import UDP, IP, sr
 
 def udp_discovery(ip, timeout):
 
@@ -11,16 +11,12 @@ def udp_discovery(ip, timeout):
     answered, unanswered = sr(packet, timeout=timeout, verbose=0)
 
     for sent, received in answered:
+        target = sent[IP].dst
 
-        if received.haslayer(ICMP):
-            if received[ICMP].type == 3 and received[ICMP].code == 3: # ICMP type 3 code 3 -> port unreachable
-                detected[received[IP].src] = {"protocol" : "UDP"}
-
-        elif received.haslayer(UDP):
-            detected[received[IP].src] = {"protocol" : "UDP"}
-
-        else:
-            undetected[received[IP].src] = {"protocol" : "UDP"}
+        if received[IP].src == target: # Any answer from the target (UDP or ICMP port unreachable) proves it is up
+            detected[target] = {"protocol" : "UDP"}
+        else: # Answer from a router (ICMP error)
+            undetected[target] = {"protocol" : "UDP"}
 
     for result in unanswered:
         undetected[result[IP].dst] = {"protocol" : "UDP"}
