@@ -13,6 +13,6 @@ def ack_scan(port, ip, timeout):
         if answer[TCP].flags == "R":
             return {port : "unfiltered"}
         else:
-            return {port : "unknow"}
+            return {port : "unknown"}
 
     return {port : "filtered"}

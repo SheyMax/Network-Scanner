@@ -18,4 +18,4 @@ def udp_scan(ip, port, timeout):
         else:
             return {port : "filtered"} # some ICMP messages indicate that a network device blocked the packet
 
-    return {port : "unknow"} # unexpected behaviors
+    return {port : "unknown"} # unexpected behaviors

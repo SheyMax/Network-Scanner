@@ -15,4 +15,4 @@ def null_scan(port, ip, timeout):
     if answer.haslayer(TCP) and (answer[TCP].flags == "R" or answer[TCP].flags == "RA"): # A closed port answers RST-ACK
         return {port : "closed"}
 
-    return {port : "unknow"}
+    return {port : "unknown"}
